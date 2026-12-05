@@ -16,14 +16,17 @@
 const crypto = require('crypto');
 const { getStore, connectLambda } = require('@netlify/blobs');
 
-const CODE_VALID_DAYS = 30;
+const CODE_VALID_DAYS = 60;
+// ₱149 = 60 days of Premium, ₱100 = 40 days (minimum reload). Read from what PayMongo says was paid.
+const daysFromCentavos = (c) => (c >= 14900 ? 60 : c >= 10000 ? 40 : 0);
+
 
 // Issues a code good for 30 days from right now. The expiry is baked
 // into the code itself (as 8 hex digits of a Unix timestamp), so
 // verify-code.js can check it later with no database lookup at all.
-function issueAccessCode(secret) {
+function issueAccessCode(secret, days = CODE_VALID_DAYS) {
   const randomPart = crypto.randomBytes(5).toString('hex').toUpperCase();
-  const expiresAtMs = Date.now() + CODE_VALID_DAYS * 24 * 60 * 60 * 1000;
+  const expiresAtMs = Date.now() + days * 24 * 60 * 60 * 1000;
   const expiryHex = Math.floor(expiresAtMs / 1000).toString(16).toUpperCase().padStart(8, '0');
   const signature = crypto
     .createHmac('sha256', secret)
@@ -88,7 +91,10 @@ exports.handler = async (event) => {
       return { statusCode: 402, body: JSON.stringify({ error: 'PayMongo shows this payment\'s status as "' + status + '", not "paid" yet.' }) };
     }
 
-    const { code, expiresAt } = issueAccessCode(accessSecret);
+    const days = daysFromCentavos(Number(attrs.amount) || 0);
+    if (!days) return { statusCode: 400, body: JSON.stringify({ error: 'This payment is not a Premium payment (₱100 or ₱149).' }) };
+    const { code, expiresAt } = issueAccessCode(accessSecret, days);
+    await getStore('premium-minutes').set(code, String(days >= 60 ? 240 : 160));   // ₱149 = 240 recording minutes, ₱100 = 160
     await store.setJSON(cleanedId, { code, expiresAt, recoveredAt: new Date().toISOString() });
 
     return {

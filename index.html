@@ -1587,6 +1587,7 @@
 </style>
 </head>
 <body>
+<script src="/clerk-gate.js"></script>
 
 <div class="shell">
   <header>
@@ -2017,8 +2018,9 @@
 
       <div class="founding-banner">🎉 Founding Supporter Offer — be among the first to help build this ministry tool.</div>
 
+      <p style="font-weight:700; margin:6px 0 2px;">Every ₱149 Premium gives you, for 60 days:</p>
       <ul class="feature-list">
-        <li><span class="check">✓</span> Keep turning recordings into text after your 60 free minutes — with highlights &amp; takeaways</li>
+        <li><span class="check">✓</span> <b>Never lose a sermon again.</b> 240 more minutes (4 hours) of messages turned into text, with highlights &amp; takeaways for Bible study and sharing. Need more? Reload ₱100 for 160 minutes.</li>
         <li><span class="check">✓</span> Covers you and up to 5 family members (family codes share your AI uses)</li>
         <li><span class="check">✓</span> Easy-to-use recording, right from your phone or laptop</li>
         <li><span class="check">✓</span> AI translation &amp; AI narration of the highlights in 37 languages — 5 times a month (need more? buy 5 more for ₱50 anytime)</li>
@@ -2034,33 +2036,34 @@
       </ul>
 
       <div class="price-tag">
-        <div class="amount">₱250<span>per month</span></div>
-        <div class="note">No auto-charge, no card stored. Pay once a month here and get a fresh code good for another 30 days.</div>
+        <div class="amount">₱149<span>60 days</span></div>
+        <div class="note">No auto-charge, no card stored. Need less? Reload from ₱100 for 40 days.</div>
       </div>
 
       <div class="renew-steps" id="renewSteps">
         <div class="renew-h">🔄 How to renew (or get Premium)</div>
         <ol>
           <li>Tap <b>Subscribe / Pay Now</b> below.</li>
-          <li>Pay ₱250 with GCash, QR Ph or a card on the PayMongo page.</li>
-          <li>You come back here with a <b>new access code</b>. Premium unlocks on this device right away for 30 days.</li>
+          <li>Pay ₱149 (60 days) or ₱100 (40 days) with GCash or QR Ph (Maya) on the PayMongo page.</li>
+          <li>You come back here with a <b>new access code</b>. Premium unlocks on this device right away (60 days, or 40 days for a ₱100 reload).</li>
           <li>Family members: make new family codes in <b>Settings → Premium status</b>, because codes from your old code stop when it expires.</li>
         </ol>
       </div>
 
       <ul class="pay-promises">
-        <li><b>Prepaid, like load.</b> Pay ₱250 once for 30 days.</li>
+        <li><b>Prepaid, like load.</b> ₱149 for 60 days, or ₱100 for 40 days.</li>
         <li><b>No auto-charge.</b> We never take money again by ourselves.</li>
         <li><b>Your code appears right away</b> in Settings.</li>
       </ul>
-      <button class="subscribe-btn" id="subscribeBtn">🔒 Pay ₱250 once via GCash / Maya<small>30 days · No auto-charges</small></button>
-      <div class="pay-methods"><span>GCash</span><span>Maya · QR Ph</span><span>Card</span></div>
+      <button class="subscribe-btn" id="subscribeBtn">🔒 Pay ₱149 via GCash / Maya<small>60 days · No auto-charges</small></button>
+      <button class="subscribe-btn" id="reloadBtn" style="margin-top:10px; background:#fff !important; color:#145C33 !important; border:2px solid #145C33 !important;">🔄 Reload ₱100 via GCash / Maya<small>40 days · No auto-charges</small></button>
+      <div class="pay-methods"><span>GCash</span><span>Maya · QR Ph</span></div>
       <div class="error-box" id="paywallError" style="display:none;"></div>
 
            <p class="paywall-fine">Payments are processed securely by PayMongo. You'll be taken to their payment page and brought right back here.</p>
            <p class="paywall-fine">After paying, your access code will show up under Settings → Premium status.</p>
            <p class="paywall-fine"><strong>Paying with a QR code?</strong> Open your <strong>GCash</strong> (or bank / Maya) app and use its own <strong>Scan QR</strong>. Your phone's regular camera or Chrome can't read it. If you are paying on the same phone, take a screenshot of the QR, then in GCash tap Scan QR → Upload QR.</p>
-            <p class="paywall-fine">By paying you agree to our <a href="/terms.html" target="_blank" style="color:inherit; font-weight:600;">Terms of Use</a> — 30 days, no automatic renewal, 5 AI uses a month, refills ₱50 for 5.</p>
+            <p class="paywall-fine">By paying you agree to our <a href="/terms.html" target="_blank" style="color:inherit; font-weight:600;">Terms of Use</a> — 60 days for ₱149 or 40 days for ₱100, no automatic renewal, 5 AI uses a month, refills ₱50 for 5.</p>
             <p class="paywall-fine">Didn't get your access code after paying? Email <a href="mailto:sermonrecorderapp@gmail.com" style="color:inherit; text-decoration:underline; font-weight:600;">sermonrecorderapp@gmail.com</a> <button type="button" id="copySupportEmailBtn" style="margin-left:4px; padding:3px 10px; font-size:12px; border-radius:999px; border:1px solid currentColor; background:transparent; color:inherit; cursor:pointer;" onclick="(function(b){var e='sermonrecorderapp@gmail.com';function ok(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy email';},2000);}function fb(){try{var t=document.createElement('textarea');t.value=e;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);ok();}catch(x){b.textContent='Please type: '+e;}}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(e).then(ok,fb);}else{fb();}})(this)">Copy email</button> and we'll sort it out.</p>
     </div>
   </main>
@@ -2247,7 +2250,11 @@
   function showFreeStatus(d){
     const row = document.getElementById('freeMinutesRow'), box = document.getElementById('freeBox');
     if(!d || !row) return;
-    if(d.premium){ if(box) box.style.display = 'none'; return; }
+    if(d.premium){
+      if(typeof d.premiumLeft === 'number' && row){ if(box) box.style.display = ''; row.textContent = '🎙 Premium recording: ' + d.premiumLeft + ' of ' + d.premiumLimit + ' minutes left'; }
+      else if(box) box.style.display = 'none';
+      return;
+    }
     if(box) box.style.display = '';
     if(typeof d.minutesLeft === 'number') row.textContent = '🎙 Recording: ' + d.minutesLeft + ' of ' + (d.minutesLimit || 60) + ' free minutes left';
   }
@@ -2928,7 +2935,8 @@
       throw new Error(base + detail);
     }
     const data = await res.json();
-    if(typeof data.minutesLeft === 'number') showFreeStatus({ minutesLeft: data.minutesLeft, minutesLimit: 60 });
+    if(typeof data.premiumLeft === 'number') showFreeStatus({ premium: true, premiumLeft: data.premiumLeft, premiumLimit: data.premiumLimit });
+    else if(typeof data.minutesLeft === 'number') showFreeStatus({ minutesLeft: data.minutesLeft, minutesLimit: 60 });
     return data.transcript;
   }
 
@@ -2942,7 +2950,10 @@
     if(st && !st.premium && st.minutesLeft <= 0){
       const e = new Error("You've used your " + st.minutesLimit + ' free recording minutes. Your recording is saved in your Library. Get Premium (Settings → Premium) to keep turning recordings into text.'); e.limit = true; throw e;
     }
-    const budgetSec = (st && !st.premium) ? st.minutesLeft * 60 + 30 : Infinity;
+    if(st && st.premium && typeof st.premiumLeft === 'number' && st.premiumLeft <= 0){
+      const e = new Error("You've used all " + st.premiumLimit + ' Premium recording minutes on this load. Your recording is saved in your Library. Reload ₱100 for 160 more minutes, or ₱149 for 240 (Settings → Premium).'); e.limit = true; throw e;
+    }
+    const budgetSec = (st && !st.premium) ? st.minutesLeft * 60 + 30 : (st && typeof st.premiumLeft === 'number') ? st.premiumLeft * 60 + 30 : Infinity;
 
     let decoded = null;
     try{ decoded = await decodeBlobToAudioBuffer(blob); }catch(e){}
@@ -5272,12 +5283,15 @@
 
   refreshPremiumUI();
 
-  subscribeBtn.addEventListener('click', async () => {
+  const reloadBtn = document.getElementById('reloadBtn');
+  const startPay = async (plan) => {
+    const subscribeBtn = plan === 'reload' ? reloadBtn : document.getElementById('subscribeBtn');
+    const label = subscribeBtn.innerHTML;
     paywallError.style.display = 'none';
     subscribeBtn.disabled = true;
     subscribeBtn.textContent = 'Redirecting to payment…';
     try {
-      const res = await fetch('/.netlify/functions/create-checkout', { method: 'POST' });
+      const res = await fetch('/.netlify/functions/create-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) });
       if(!res.ok){
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.error || ('Could not start checkout. (' + res.status + ')'));
@@ -5292,9 +5306,11 @@
       paywallError.textContent = err.message;
       paywallError.style.display = 'block';
       subscribeBtn.disabled = false;
-      subscribeBtn.innerHTML = '🔒 Pay ₱250 once via GCash / Maya<small>30 days · No auto-charges</small>';
+      subscribeBtn.innerHTML = label;
     }
-  });
+  };
+  subscribeBtn.addEventListener('click', () => startPay('load'));
+  if(reloadBtn) reloadBtn.addEventListener('click', () => startPay('reload'));
 
   // After returning from PayMongo's checkout page, show a banner explaining
   // what happened, based on the ?paid= flag in the URL, then clean the URL up.

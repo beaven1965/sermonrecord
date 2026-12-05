@@ -6,7 +6,12 @@
 // hosted by PayMongo itself — and hands back the URL to send the visitor to.
 // We never touch card numbers ourselves; PayMongo's page handles that.
 
-const PREMIUM_PRICE_PESOS = 250; // ← change this number any time to adjust the price
+// ✏️  Prices: ₱149 = Premium for 60 days · ₱100 = Premium for 40 days (the minimum reload).
+// verify-payment.js and verify-payment-by-id.js read the amount paid to choose the days.
+const PLANS = {
+  load:   { pesos: 149, name: 'Sermon Recorder Premium (60 days)', description: 'Sermon Recorder Premium — 60 days, one-time payment, no auto-renewal' },
+  reload: { pesos: 100, name: 'Sermon Recorder Premium reload (40 days)', description: 'Sermon Recorder Premium reload — 40 days, one-time payment, no auto-renewal' }
+};
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -23,6 +28,10 @@ exports.handler = async (event) => {
     // send the visitor back to after they pay (works on the live site).
     const origin = event.headers.origin || ('https://' + event.headers.host);
 
+    let chosen = 'load';
+    try { if (JSON.parse(event.body || '{}').plan === 'reload') chosen = 'reload'; } catch (e) {}
+    const plan = PLANS[chosen];
+
     const res = await fetch('https://api.paymongo.com/v2/checkout_sessions', {
       method: 'POST',
       headers: {
@@ -34,16 +43,17 @@ exports.handler = async (event) => {
           attributes: {
             line_items: [
               {
-                name: 'Sermon Echo Premium',
-                amount: PREMIUM_PRICE_PESOS * 100, // PayMongo expects centavos
+                name: plan.name,
+                amount: plan.pesos * 100, // PayMongo expects centavos
                 currency: 'PHP',
                 quantity: 1
               }
             ],
-            payment_method_types: ['card', 'gcash', 'qrph'],
+            payment_method_types: process.env.PAYMONGO_CARD === 'on' ? ['card', 'gcash', 'qrph'] : ['gcash', 'qrph'],   // cards: add PAYMONGO_CARD = on in Netlify when PayMongo approves them
             success_url: origin + '/?paid=success',
             cancel_url: origin + '/?paid=cancelled',
-            description: 'Sermon Echo Premium — one-time payment',
+            description: plan.description,
+            metadata: { app: 'sermonrecord', plan: chosen },
             send_email_receipt: true
           }
         }
