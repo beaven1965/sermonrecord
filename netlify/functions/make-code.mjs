@@ -36,7 +36,7 @@ export default async (req) => {
     return json({ codes: list.slice(-50).reverse() });
   }
 
-  const days = Math.max(1, Math.min(366, parseInt(body.days, 10) || 30));
+  const days = Math.max(1, Math.min(366, parseInt(body.days, 10) || 60));
   const note = String(body.note || '').trim().slice(0, 80);
   const randomPart = crypto.randomBytes(5).toString('hex').toUpperCase();
   const expiresAtMs = Date.now() + days * 24 * 60 * 60 * 1000;
@@ -44,6 +44,8 @@ export default async (req) => {
   const signature = crypto.createHmac('sha256', secret).update(randomPart + expiryHex).digest('hex').slice(0, 6).toUpperCase();
   const code = `SE-${randomPart}-${expiryHex}-${signature}`;
   const expiresAt = new Date(expiresAtMs).toISOString();
+  // recording minutes for this code: 60 days = 240 min (₱149), 40 days = 160 min (₱100), other lengths about 4 min a day
+  await getStore('premium-minutes').set(code, String(days >= 60 ? 240 : days >= 40 ? 160 : Math.max(30, days * 4)));
 
   const list = (await log.get('list', { type: 'json' })) || [];
   list.push({ code, note, days, expiresAt, madeAt: new Date().toISOString() });
